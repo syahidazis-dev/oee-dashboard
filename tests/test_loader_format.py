@@ -55,3 +55,14 @@ def test_format_selisih_poin():
     assert format_selisih_poin(0.742, 0.85) == "-10,8 poin"
     assert format_selisih_poin(0.9, 0.85) == "+5,0 poin"
     assert format_selisih_poin(math.nan, 0.85) is None
+
+
+def test_format_tanggal_singkat_nama_bulan_indonesia():
+    import pandas as pd
+    from oee.format import format_tanggal_singkat
+
+    assert format_tanggal_singkat(pd.Timestamp("2025-01-05")) == "05 Jan"
+    assert format_tanggal_singkat(pd.Timestamp("2025-05-17")) == "17 Mei"
+    assert format_tanggal_singkat(pd.Timestamp("2025-08-01")) == "01 Agu"
+    assert format_tanggal_singkat(pd.Timestamp("2025-10-31")) == "31 Okt"
+    assert format_tanggal_singkat(pd.Timestamp("2025-12-09")) == "09 Des"
