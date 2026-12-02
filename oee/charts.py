@@ -42,7 +42,8 @@ def grafik_per_mesin(per_mesin: pd.DataFrame) -> alt.LayerChart:
     """Batang OEE per mesin dengan nilai di atas tiap batang + garis target."""
     d = per_mesin.copy()
     d["oee_label"] = d["oee"].map(format_persen)
-    dasar = alt.Chart(d).encode(x=alt.X("machine:N", title="Mesin", sort="-y"))
+    urutan = d.sort_values("oee", ascending=False, na_position="last")["machine"].tolist()
+    dasar = alt.Chart(d).encode(x=alt.X("machine:N", title="Mesin", sort=urutan))
     batang = dasar.mark_bar().encode(
         y=alt.Y("oee:Q", axis=_SUMBU_PERSEN, scale=_SKALA),
         color=alt.condition(alt.datum.oee >= TARGET_OEE, alt.value("#2ca02c"), alt.value("#4c78a8")),
