@@ -1,0 +1,6 @@
+# Akhir baris konsisten LF di semua sistem (termasuk Windows)
+* text=auto eol=lf
+
+# Berkas biner
+*.png binary
+*.jpg binary
