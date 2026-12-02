@@ -1,10 +1,17 @@
-# Python minimum: 3.11  (pandas 3.0 membutuhkan Python >= 3.11, jadi itu batas bawah proyek)
+# Python minimum: 3.11  (pandas 3.0, Streamlit 1.68, dan Altair 6 sama-sama butuh Python >= 3.11)
 #
-# Alasan versi (dicek lewat dokumentasi pandas & pytest terbaru):
+# Alasan versi (dicek lewat dokumentasi terbaru lewat Context7):
 # - pandas 3.x: rilis stabil terbaru; Copy-on-Write selalu aktif dan dtype string baru (str)
 #   -> perilaku lebih bisa diprediksi. Dibatasi <4.0 agar tidak kena perubahan besar berikutnya.
 # - pytest 9.x: rilis stabil terbaru; pytest.raises(..., match=regex) dipakai untuk menguji
 #   pesan error berbahasa Indonesia. Dibatasi <10.0.
-# Terverifikasi lokal dengan pandas 3.1.2 dan pytest 9.2.0.
+# - streamlit 1.68+: dokumentasi terbaru memakai width="stretch" (use_container_width sudah
+#   deprecated) dan menyediakan streamlit.testing.v1.AppTest untuk menguji app tanpa browser.
+#   Dibatasi <2.0.
+# - altair 6.x: pandas 3 didukung, dan Streamlit 1.68 mengizinkan altair <7. Dipakai untuk
+#   grafik berlapis (garis tren + garis target 85% lewat mark_rule). Dibatasi <7.0.
+# Terverifikasi lokal dengan pandas 3.1.2, pytest 9.2.0, streamlit 1.68.0, altair 6.3.0.
 pandas>=3.0,<4.0
 pytest>=9.0,<10.0
+streamlit>=1.68,<2.0
+altair>=6.0,<7.0
