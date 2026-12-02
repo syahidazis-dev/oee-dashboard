@@ -1,0 +1,10 @@
+# Python minimum: 3.11  (pandas 3.0 membutuhkan Python >= 3.11, jadi itu batas bawah proyek)
+#
+# Alasan versi (dicek lewat dokumentasi pandas & pytest terbaru):
+# - pandas 3.x: rilis stabil terbaru; Copy-on-Write selalu aktif dan dtype string baru (str)
+#   -> perilaku lebih bisa diprediksi. Dibatasi <4.0 agar tidak kena perubahan besar berikutnya.
+# - pytest 9.x: rilis stabil terbaru; pytest.raises(..., match=regex) dipakai untuk menguji
+#   pesan error berbahasa Indonesia. Dibatasi <10.0.
+# Terverifikasi lokal dengan pandas 3.1.2 dan pytest 9.2.0.
+pandas>=3.0,<4.0
+pytest>=9.0,<10.0
