@@ -32,7 +32,7 @@ def test_kolom_kurang_ditolak_dan_disebut_namanya():
 def test_angka_negatif_ditolak(kolom):
     df = data_valid()
     df[kolom] = -1
-    with pytest.raises(DataValidationError, match=rf"negatif.*{kolom}"):
+    with pytest.raises(DataValidationError, match=rf"{kolom}.*negatif"):
         validate_data(df)
 
 
@@ -53,7 +53,7 @@ def test_downtime_lebih_besar_dari_planned_ditolak():
 def test_nilai_bukan_angka_ditolak():
     df = data_valid().astype({"total_count": object})
     df.loc[0, "total_count"] = "abc"
-    with pytest.raises(DataValidationError, match=r"bukan angka.*total_count"):
+    with pytest.raises(DataValidationError, match=r"total_count.*bukan angka"):
         validate_data(df)
 
 
@@ -61,7 +61,7 @@ def test_nilai_kosong_ditolak():
     df = data_valid()
     df["total_count"] = df["total_count"].astype(float)
     df.loc[0, "total_count"] = float("nan")
-    with pytest.raises(DataValidationError, match=r"kosong.*total_count"):
+    with pytest.raises(DataValidationError, match=r"total_count.*kosong"):
         validate_data(df)
 
 
