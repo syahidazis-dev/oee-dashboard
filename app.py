@@ -8,9 +8,8 @@ from oee.format import TANDA_KOSONG, format_persen, format_selisih_poin
 from oee.loader import baca_csv
 from oee.metrics import calculate_oee
 from oee.sample_data import generate_sample_data
+from oee.targets import PATOKAN_KELAS_DUNIA, TARGET_OEE
 from oee.validate import DataValidationError
-
-TARGET_OEE = 0.85
 
 st.set_page_config(page_title="Dashboard OEE", page_icon="🏭", layout="wide")
 st.title("🏭 Dashboard OEE Pabrik")
@@ -65,14 +64,21 @@ if tersaring.empty:
 total = calculate_oee(tersaring).iloc[0]
 st.subheader(f"Ringkasan (target OEE {TARGET_OEE:.0%})")
 kolom = st.columns(4)
-for k, (label, kunci) in zip(
-    kolom,
-    [("OEE", "oee"), ("Availability", "availability"),
-     ("Performance", "performance"), ("Quality", "quality")],
-):
+kartu = [
+    # (label, kunci, patokan, keterangan kecil)
+    ("OEE", "oee", TARGET_OEE, f"Target OEE: {TARGET_OEE:.0%}"),
+    *[
+        (label, kunci, PATOKAN_KELAS_DUNIA[kunci],
+         f"Patokan kelas dunia: {PATOKAN_KELAS_DUNIA[kunci]:.0%}")
+        for label, kunci in [("Availability", "availability"),
+                             ("Performance", "performance"), ("Quality", "quality")]
+    ],
+]
+for k, (label, kunci, patokan, keterangan) in zip(kolom, kartu):
     nilai = total[kunci]
-    k.metric(label, format_persen(nilai), format_selisih_poin(nilai, TARGET_OEE),
-             help=f"Selisih terhadap target {TARGET_OEE:.0%}. “{TANDA_KOSONG}” berarti tidak ada data.")
+    k.metric(label, format_persen(nilai), format_selisih_poin(nilai, patokan),
+             help=f"Selisih terhadap {keterangan.lower()}. “{TANDA_KOSONG}” berarti tidak ada data.")
+    k.caption(keterangan)
 
 garis_target = alt.Chart(pd.DataFrame({"y": [TARGET_OEE]})).mark_rule(
     color="#d62728", strokeDash=[6, 4], size=2
@@ -89,7 +95,7 @@ tren = alt.Chart(harian).mark_line(point=True).encode(
     tooltip=[alt.Tooltip("date:T", title="Tanggal"), alt.Tooltip("oee:Q", title="OEE", format=".1%")],
 )
 st.altair_chart(tren + garis_target, width="stretch")
-st.caption("Garis merah putus-putus: target 85%.")
+st.caption(f"Garis merah putus-putus: target {TARGET_OEE:.0%}.")
 
 # ---------- Per mesin ----------
 st.subheader("OEE per mesin")
