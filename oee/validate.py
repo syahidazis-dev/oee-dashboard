@@ -30,6 +30,13 @@ def validate_data(df: pd.DataFrame) -> None:
             f"Kolom wajib tidak ditemukan: {', '.join(hilang)}."
         )
 
+    tanggal = pd.to_datetime(df["date"], errors="coerce", format="mixed")
+    salah = tanggal.isna()
+    if salah.any():
+        raise DataValidationError(
+            f"Kolom date berisi tanggal yang tidak valid pada baris {_baris(salah.tolist())}."
+        )
+
     for kolom in KOLOM_ANGKA:
         seri = df[kolom]
         kosong = seri.isna()

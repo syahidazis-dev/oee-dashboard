@@ -67,3 +67,10 @@ def test_nilai_kosong_ditolak():
 
 def test_error_adalah_valueerror():
     assert issubclass(DataValidationError, ValueError)
+
+
+def test_tanggal_tidak_valid_ditolak():
+    df = data_valid()
+    df.loc[0, "date"] = "bukan-tanggal"
+    with pytest.raises(DataValidationError, match=r"date.*tanggal yang tidak valid.*baris 1"):
+        validate_data(df)
