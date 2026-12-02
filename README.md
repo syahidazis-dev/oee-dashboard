@@ -4,6 +4,10 @@
 
 Dashboard web berbahasa Indonesia untuk menghitung dan menampilkan **OEE (Overall Equipment Effectiveness)** dari data produksi harian per mesin. Dibuat dengan Python, pandas, Streamlit, dan Altair.
 
+**Coba demo online: https://oee-dashboard-syahid.streamlit.app**
+
+> Aplikasi demo bisa butuh beberapa detik untuk bangun jika lama tidak dibuka, dan datanya adalah simulasi.
+
 ![Tampilan dashboard dengan data contoh](docs/dashboard.png)
 
 > Tangkapan layar di atas memakai **data contoh hasil simulasi**, bukan data pabrik sungguhan.
