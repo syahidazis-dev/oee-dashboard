@@ -128,7 +128,7 @@ Data contoh dibuat oleh program ([oee/sample_data.py](oee/sample_data.py)): 5 me
 
 ## Tes
 
-Tes otomatis (pytest) mencakup validasi data, rumus (termasuk satu contoh yang dihitung manual dan kasus pembagian nol), filter, pembuat grafik, dan aplikasi Streamlit lewat `AppTest`. Workflow GitHub Actions di `.github/workflows/tests.yml` menjalankan tes pada Python 3.11 dan Python stabil terbaru. Lencana di bagian atas baru menampilkan status setelah repositori di-push ke GitHub dan workflow berjalan.
+Tes otomatis (pytest) mencakup validasi data, rumus (termasuk satu contoh yang dihitung manual dan kasus pembagian nol), filter, pembuat grafik, dan aplikasi Streamlit lewat `AppTest`. Workflow GitHub Actions di `.github/workflows/tests.yml` menjalankan tes pada Python 3.11 dan Python stabil terbaru. Lencana di bagian atas menampilkan status workflow terbaru di cabang `main`.
 
 ## Rencana pengembangan
 
