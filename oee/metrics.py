@@ -1,8 +1,11 @@
 """Perhitungan Availability, Performance, Quality, dan OEE.
 
 Semua agregasi (per hari, per mesin, total) dihitung dari JUMLAH menit dan unit,
-bukan rata-rata persentase. Pembagian dengan nol menghasilkan 0.0.
+bukan rata-rata persentase. Pembagian dengan nol menghasilkan NaN ("tidak ada data"),
+berbeda dari 0.0 ("ada data, hasilnya nol").
 """
+import math
+
 import pandas as pd
 
 from oee.validate import validate_data
@@ -14,9 +17,9 @@ _JUMLAH = [
 
 
 def _bagi(pembilang: pd.Series, penyebut: pd.Series) -> pd.Series:
-    """Pembagian aman: hasil 0.0 bila penyebut 0."""
+    """Pembagian aman: hasil NaN bila penyebut 0."""
     aman = penyebut.where(penyebut != 0, 1)
-    return (pembilang / aman).where(penyebut != 0, 0.0).astype(float)
+    return (pembilang / aman).where(penyebut != 0, math.nan).astype(float)
 
 
 def calculate_oee(df: pd.DataFrame, by: str | None = None) -> pd.DataFrame:
@@ -24,6 +27,7 @@ def calculate_oee(df: pd.DataFrame, by: str | None = None) -> pd.DataFrame:
 
     Kolom hasil: jumlah menit/unit, availability, performance, quality, oee.
     Performance dibatasi maksimal 1,0 pada tingkat agregat.
+    Penyebut 0 -> NaN; OEE NaN hanya bila planned_minutes total 0.
     """
     if by not in (None, "date", "machine"):
         raise ValueError(f'Parameter by harus None, "date", atau "machine", bukan {by!r}.')
@@ -49,5 +53,11 @@ def calculate_oee(df: pd.DataFrame, by: str | None = None) -> pd.DataFrame:
     hasil["availability"] = _bagi(hasil["run_minutes"], hasil["planned_minutes"])
     hasil["performance"] = _bagi(hasil["ideal_minutes"], hasil["run_minutes"]).clip(upper=1.0)
     hasil["quality"] = _bagi(hasil["good_count"], hasil["total_count"])
-    hasil["oee"] = hasil["availability"] * hasil["performance"] * hasil["quality"]
+    # NaN hanya bila tidak ada waktu terencana. Jika ada waktu terencana tetapi
+    # Performance/Quality tak terdefinisi (tidak ada waktu jalan / unit), OEE benar-benar 0.
+    hasil["oee"] = (
+        hasil["availability"]
+        * hasil["performance"].fillna(0.0)
+        * hasil["quality"].fillna(0.0)
+    )
     return hasil.reset_index(drop=True)

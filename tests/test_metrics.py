@@ -73,26 +73,40 @@ def test_performance_dibatasi_maksimal_1():
     assert hasil.iloc[0]["oee"] == pytest.approx(0.875)
 
 
-def test_planned_nol_tidak_error():
+def test_planned_nol_semua_metrik_nan():
+    # tidak ada waktu terencana = tidak ada data, bukan "OEE nol"
     hasil = calculate_oee(tabel(("2025-01-01", "A", 0, 0, 30, 0, 0)))
     r = hasil.iloc[0]
-    assert (r["availability"], r["performance"], r["quality"], r["oee"]) == (0.0, 0.0, 0.0, 0.0)
+    for kolom in ("availability", "performance", "quality", "oee"):
+        assert pd.isna(r[kolom]), kolom
 
 
-def test_waktu_jalan_nol_performance_nol():
+def test_waktu_jalan_nol_performance_nan_tapi_oee_nol():
+    # terencana 480 menit tapi mesin mati penuh: Availability benar-benar 0, jadi OEE 0
     hasil = calculate_oee(tabel(("2025-01-01", "A", 480, 480, 30, 0, 0)))
     r = hasil.iloc[0]
     assert r["availability"] == 0.0
-    assert r["performance"] == 0.0
+    assert pd.isna(r["performance"])
+    assert pd.isna(r["quality"])
     assert r["oee"] == 0.0
 
 
-def test_total_unit_nol_quality_nol_tanpa_error():
+def test_total_unit_nol_quality_nan_tapi_oee_nol():
+    # mesin jalan tapi tidak menghasilkan unit: Quality tak terdefinisi, OEE tetap 0
     hasil = calculate_oee(tabel(("2025-01-01", "A", 480, 60, 30, 0, 0)))
     r = hasil.iloc[0]
     assert r["availability"] == pytest.approx(0.875)
-    assert r["quality"] == 0.0
+    assert r["performance"] == 0.0
+    assert pd.isna(r["quality"])
     assert r["oee"] == 0.0
+
+
+def test_kelompok_tanpa_data_nan_tidak_mengganggu_kelompok_lain():
+    hasil = calculate_oee(
+        tabel(A, ("2025-01-01", "C", 0, 0, 30, 0, 0)), by="machine"
+    ).set_index("machine")
+    assert pd.isna(hasil.loc["C", "oee"])
+    assert hasil.loc["A", "oee"] == pytest.approx(0.59375)
 
 
 def test_data_tidak_valid_ditolak_sebelum_dihitung():
