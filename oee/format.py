@@ -20,3 +20,11 @@ def format_selisih_poin(x, target) -> str | None:
     if _kosong(x):
         return None
     return f"{(x - target) * 100:+.1f} poin".replace(".", ",")
+
+
+BULAN_SINGKAT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+
+
+def format_tanggal_singkat(tanggal) -> str:
+    """Timestamp/date -> '05 Jan' (nama bulan singkat bahasa Indonesia)."""
+    return f"{tanggal.day:02d} {BULAN_SINGKAT[tanggal.month - 1]}"

@@ -1,8 +1,7 @@
 """Dashboard OEE (Streamlit). Jalankan: streamlit run app.py"""
-import altair as alt
-import pandas as pd
 import streamlit as st
 
+from oee.charts import grafik_per_mesin, grafik_tren
 from oee.filters import daftar_mesin, filter_data, rentang_tanggal
 from oee.format import TANDA_KOSONG, format_persen, format_selisih_poin
 from oee.loader import baca_csv
@@ -80,33 +79,16 @@ for k, (label, kunci, patokan, keterangan) in zip(kolom, kartu):
              help=f"Selisih terhadap {keterangan.lower()}. “{TANDA_KOSONG}” berarti tidak ada data.")
     k.caption(keterangan)
 
-garis_target = alt.Chart(pd.DataFrame({"y": [TARGET_OEE]})).mark_rule(
-    color="#d62728", strokeDash=[6, 4], size=2
-).encode(y="y:Q")
-sumbu_persen = alt.Axis(format="%", title="OEE")
-skala = alt.Scale(domain=[0, 1])
-
 # ---------- Tren harian ----------
 st.subheader("Tren OEE harian")
 harian = calculate_oee(tersaring, by="date")
-tren = alt.Chart(harian).mark_line(point=True).encode(
-    x=alt.X("date:T", title="Tanggal"),
-    y=alt.Y("oee:Q", axis=sumbu_persen, scale=skala),
-    tooltip=[alt.Tooltip("date:T", title="Tanggal"), alt.Tooltip("oee:Q", title="OEE", format=".1%")],
-)
-st.altair_chart(tren + garis_target, width="stretch")
+st.altair_chart(grafik_tren(harian), width="stretch")
 st.caption(f"Garis merah putus-putus: target {TARGET_OEE:.0%}.")
 
 # ---------- Per mesin ----------
 st.subheader("OEE per mesin")
 per_mesin = calculate_oee(tersaring, by="machine")
-batang = alt.Chart(per_mesin).mark_bar().encode(
-    x=alt.X("machine:N", title="Mesin", sort="-y"),
-    y=alt.Y("oee:Q", axis=sumbu_persen, scale=skala),
-    color=alt.condition(alt.datum.oee >= TARGET_OEE, alt.value("#2ca02c"), alt.value("#4c78a8")),
-    tooltip=[alt.Tooltip("machine:N", title="Mesin"), alt.Tooltip("oee:Q", title="OEE", format=".1%")],
-)
-st.altair_chart(batang + garis_target, width="stretch")
+st.altair_chart(grafik_per_mesin(per_mesin), width="stretch")
 
 # ---------- Tabel ----------
 st.subheader("Tabel data")
