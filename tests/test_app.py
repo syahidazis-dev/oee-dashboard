@@ -44,3 +44,14 @@ def test_csv_valid_diterima():
     at.file_uploader[0].set_value(("data.csv", CSV_VALID.encode(), "text/csv")).run()
     assert not at.exception
     assert len(at.metric) == 4
+
+
+def test_data_tanpa_waktu_terencana_tampil_strip_bukan_nan():
+    csv = (
+        "date,machine,planned_minutes,downtime_minutes,ideal_cycle_sec,total_count,reject_count\n"
+        "2025-01-01,Filling,0,0,2,0,0\n"
+    )
+    at = app().run()
+    at.file_uploader[0].set_value(("kosong.csv", csv.encode(), "text/csv")).run()
+    assert not at.exception
+    assert [m.value for m in at.metric] == ["–", "–", "–", "–"]
